@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local service data volumes
+pgdata/
+minio_data/
+n8n_data/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
