@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0
+
+routes:
+  - id: health-check
+    uri: /health
+    methods:
+      - GET
+    plugins:
+      serverless-pre-function:
+        phase: rewrite
+        functions:
+          - |
+            return function(conf, ctx)
+              local core = require("apisix.core")
+              core.response.set_header("Content-Type", "application/json")
+              core.response.exit(200, { status = "ok", service = "itasset-apisix" })
+            end
+
+  - id: backend-api-v1
+    uri: /api/v1/*
+    upstream:
+      type: roundrobin
+      nodes:
+        "itasset-backend:8000": 1
+    plugins:
+      cors:
+        allow_origins: "http://localhost:5173,http://localhost:3000"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Authorization,Content-Type,X-Requested-With"
+        expose_headers: "Content-Length,Content-Range,X-Request-Id"
+        max_age: 3600
+        allow_credential: true
+      limit-count:
+        count: 100
+        time_window: 60
+        rejected_code: 429
+        key_type: "var"
+        key: "remote_addr"
+      openid-connect:
+        client_id: "backend-service"
+        client_secret: "changeme_keycloak_client_secret"
+        # Keycloak sets KC_HOSTNAME=http://localhost:8080 + KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true,
+        # so discovery returns issuer=http://localhost:8080/realms/itasset-core while jwks_uri stays http://keycloak:8080/...
+        discovery: "http://keycloak:8080/realms/itasset-core/.well-known/openid-configuration"
+        bearer_only: true
+        realm: "itasset-core"
+        ssl_verify: false
+        use_jwks: true
+
+#END
