@@ -1,0 +1,102 @@
+{
+  "id": "dxosAlertDispatcher02",
+  "name": "DX-OS Alert Dispatcher",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "wh-itasset-alerts",
+      "name": "Webhook ITAsset Alerts",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "dxos-itasset-alerts",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "itasset-alerts",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "if-telegram-configured-alert",
+      "name": "If Telegram Configured",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "combineOperation": "all",
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.TELEGRAM_BOT_TOKEN || '' }}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{ $env.TELEGRAM_CHAT_ID || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-telegram-alert",
+      "name": "Send Telegram Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 200],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: '[ALERT][' + ($json.body.severity || 'high') + '] ' + ($json.body.event_type || 'alert') + ': user=' + ($json.body.username || '') + ', reason=' + ($json.body.reason || '') }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      }
+    },
+    {
+      "id": "noop-alert-logged",
+      "name": "NoOp Alert Logged",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [760, 400],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Webhook ITAsset Alerts": {
+      "main": [
+        [
+          {
+            "node": "If Telegram Configured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Telegram Configured": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp Alert Logged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
