@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: Core CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+      - "feat/**"
+      - "data/**"
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  validate-core:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check SPDX Apache-2.0 headers
+        run: bash scripts/check_spdx.sh
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML for schema validation
+        run: python -m pip install --quiet pyyaml
+
+      - name: Prepare .env and validate Docker Compose config
+        run: |
+          if [ -f .env.example ] && [ ! -f .env ]; then
+            cp .env.example .env
+          fi
+          docker compose config -q
+
+      - name: Validate JSON and YAML syntax
+        run: |
+          python - <<'EOF'
+          import json
+          import pathlib
+          import yaml
+
+          for path_str in ["keycloak/realm-export.json"]:
+              p = pathlib.Path(path_str)
+              if p.is_file():
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print(f"Valid JSON: {path_str}")
+
+          for path_str in ["apisix/config.yaml", "apisix/apisix.yaml", "docker-compose.yml"]:
+              p = pathlib.Path(path_str)
+              if p.is_file():
+                  yaml.safe_load(p.read_text(encoding="utf-8"))
+                  print(f"Valid YAML: {path_str}")
+          EOF
+
+      - name: Verify required SQL and orchestration scripts exist
+        run: |
+          for f in \
+            postgres/01_schema.sql \
+            postgres/02_audit_trail.sql \
+            postgres/03_rls_and_roles.sql \
+            scripts/start-all.sh \
+            scripts/start-all.ps1; do
+            if [ ! -f "$f" ]; then
+              echo "Missing required file: $f" >&2
+              exit 1
+            fi
+            echo "Verified: $f"
+          done
+          bash -n scripts/start-all.sh

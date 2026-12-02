@@ -1,0 +1,163 @@
+{
+  "realm": "itasset-core",
+  "enabled": true,
+  "displayName": "ITAsset DX-OS Core",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 3600,
+  "roles": {
+    "realm": [
+      {
+        "name": "Staff",
+        "description": "Standard employee requesting and using IT assets"
+      },
+      {
+        "name": "Lead",
+        "description": "Department lead approving team asset requests"
+      },
+      {
+        "name": "IT_Admin",
+        "description": "IT administrator managing inventory and provisioning"
+      },
+      {
+        "name": "FinOps",
+        "description": "Financial operations analyst reviewing cloud costs and AI recommendations"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "frontend-web",
+      "name": "ITAsset DX-OS Web Portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "backend-service",
+      "name": "ITAsset DX-OS Backend Service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "changeme_keycloak_client_secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "staff01",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Staff",
+      "lastName": "User",
+      "email": "staff01@itasset.local",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "Staff"
+      ]
+    },
+    {
+      "username": "lead01",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Department",
+      "lastName": "Lead",
+      "email": "lead01@itasset.local",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "Lead"
+      ]
+    },
+    {
+      "username": "admin01",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "IT",
+      "lastName": "Admin",
+      "email": "admin01@itasset.local",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "IT_Admin"
+      ]
+    },
+    {
+      "username": "finops01",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "FinOps",
+      "lastName": "Analyst",
+      "email": "finops01@itasset.local",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "FinOps"
+      ]
+    },
+    {
+      "username": "service-account-backend-service",
+      "enabled": true,
+      "serviceAccountClientId": "backend-service",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users"
+        ]
+      }
+    }
+  ]
+}
