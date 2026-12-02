@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS assets (
     asset_tag VARCHAR(64) NOT NULL UNIQUE,
     name VARCHAR(200) NOT NULL,
     asset_type VARCHAR(50) NOT NULL,
-    status VARCHAR(50) NOT NULL DEFAULT 'available',
+    status VARCHAR(50) NOT NULL DEFAULT 'AVAILABLE',
     serial_or_external_id VARCHAR(200),
     department_id UUID REFERENCES departments(id) ON DELETE SET NULL,
     assigned_to UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS asset_requests (
     request_type VARCHAR(50) NOT NULL,
     requested_specs JSONB NOT NULL DEFAULT '{}'::jsonb,
     justification TEXT,
-    status VARCHAR(50) NOT NULL DEFAULT 'pending',
+    status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
     approver_id UUID REFERENCES users(id) ON DELETE SET NULL,
     approved_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS finops_recommendations (
     confidence_score NUMERIC(4, 3),
     rationale TEXT,
     ai_model VARCHAR(100),
-    status VARCHAR(50) NOT NULL DEFAULT 'open',
+    status VARCHAR(50) NOT NULL DEFAULT 'OPEN',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     resolved_at TIMESTAMPTZ
 );

@@ -106,7 +106,7 @@ services:
       - dxos-net
 
   minio:
-    image: pgsty/minio:latest
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     container_name: itasset-minio
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
@@ -132,7 +132,7 @@ services:
       - dxos-net
 
   minio-init:
-    image: pgsty/mc:latest
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     container_name: itasset-minio-init
     depends_on:
       minio:
@@ -158,7 +158,7 @@ services:
       - dxos-net
 
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.49.7
     container_name: itasset-n8n
     restart: unless-stopped
     environment:

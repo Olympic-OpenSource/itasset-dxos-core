@@ -16,6 +16,20 @@ routes:
               core.response.exit(200, { status = "ok", service = "itasset-apisix" })
             end
 
+  - id: block-internal-api
+    uri: /api/v1/internal/*
+    priority: 100
+    plugins:
+      serverless-pre-function:
+        phase: access
+        functions:
+          - |
+            return function(conf, ctx)
+              local core = require("apisix.core")
+              core.response.set_header("Content-Type", "application/json")
+              core.response.exit(403, { error = "forbidden", detail = "Internal API is not accessible via public gateway" })
+            end
+
   - id: backend-api-v1
     uri: /api/v1/*
     upstream:
