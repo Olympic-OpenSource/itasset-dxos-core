@@ -12,8 +12,8 @@ Hệ thống tách biệt thành 3 kho lưu trữ độc lập (`itasset-dxos-co
 ```mermaid
 flowchart TB
     subgraph L2["Tầng 2: Giao diện H-P-D-I & BI (itasset-dxos-frontend)"]
-        FE["Web App React 19 / Vite (:5173 / Nginx :80)\n[H] Self-service | [P] Approvals & Offboard | [D] Audit | [I] FinOps AI"]
-        BI["Metabase BI (:3000)\n4 Biểu đồ Chi phí & Zombie VM"]
+        FE["Web App React 19 / Vite (:5173 / Nginx :80)\n[H] Self-service | [P] Approvals, Offboard & Audit | [D] Analytics | [I] FinOps AI"]
+        BI["Metabase BI (:3002)\n4 Biểu đồ Chi phí & Zombie VM"]
         CHAT["Kênh Chat Phê duyệt\nTelegram Bot (NV-14)"]
     end
 
@@ -117,7 +117,7 @@ sequenceDiagram
 | `asset_audit_trail` | `app_user` | **CHỈ `SELECT` & `INSERT`** | Trigger `trg_audit_trail_immutable` chặn cứng `UPDATE / DELETE`; `pg_advisory_xact_lock` chống phân nhánh hash SHA-256 |
 | Toàn bộ bảng phân tích BI | `readonly_user` | **CHỈ `SELECT`** | Dành riêng cho Metabase `[D]` |
 | `keycloak.*` | `itasset_admin` | Schema tách riêng `keycloak` | Cách ly hoàn toàn bảng định danh khỏi schema nghiệp vụ `public` |
-| Vector collection `it_policies` | Qdrant nội bộ | Đọc bởi `plugin-finops-ai` | Dữ liệu nguồn từ `itasset-dxos-backend/data/policies/*.md` |
+| Vector collection `itasset_policies` | Qdrant nội bộ | Đọc bởi `plugin-finops-ai` | Dữ liệu nguồn từ `itasset-dxos-backend/data/policies/*.md` |
 
 ---
 

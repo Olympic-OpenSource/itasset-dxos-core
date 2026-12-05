@@ -23,9 +23,9 @@ Tất cả các thay đổi đáng chú ý của hệ thống **ITAsset & FinOps
 
 ## [0.3.0] — Ngày 2–3: Tích hợp Dữ liệu Mở, Hardening & Cổng H-P-D-I
 
-### Added & Changed (`itasset-dxos-core` — `dev` / PR #5, #6)
+### Added & Changed (`itasset-dxos-core` — `dev` / PR #5, #6, #7)
 - Bổ sung workflow `n8n` tự động import khi khởi động (`n8n/import-workflows.sh`, `01_dxos_event_router.json`, `02_dxos_alert_dispatcher.json`).
-- Chuyển sang Named Volumes (`itasset_dxos_pg_data`, `itasset_dxos_minio_data`, `itasset_dxos_n8n_data`), chuẩn hóa `minio/minio` & `minio/mc`, đồng bộ `.env.example` và bổ sung README kỹ thuật Lớp 1.
+- Chuyển sang Named Volumes (`itasset_dxos_pg_data`, `itasset_dxos_minio_data`, `itasset_dxos_n8n_data`), chuyển sang `pgsty/minio` & `pgsty/mc`, đồng bộ `.env.example` và bổ sung README kỹ thuật Lớp 1.
 
 ### Added & Changed (`itasset-dxos-backend` — `origin/dev` / PR #4, #5)
 - Hoàn thiện bộ dữ liệu mở đã làm sạch tại `data/processed/`:

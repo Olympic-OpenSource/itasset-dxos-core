@@ -23,6 +23,7 @@ Trong kiến trúc mô-đun **3 kho lưu trữ tách biệt**:
 3. **`itasset-dxos-frontend` (Lớp 2 — Giao diện H-P-D-I & BI):** Cổng web React/TypeScript kết nối Keycloak PKCE S256, gọi API qua APISIX Gateway, cùng cấu hình Metabase BI và mẫu Bot phê duyệt Telegram.
 
 ### Tài liệu & Hồ sơ Pháp lý Dự án
+- [Trang Tài liệu Dự án (GitHub Pages)](https://olympic-opensource.github.io/itasset-document/)
 - [Kiến trúc Chi tiết & Sơ đồ Luồng Dữ liệu Mermaid (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
 - [Lịch sử Thay đổi (`CHANGELOG.md`)](CHANGELOG.md)
 - [Giấy phép Phần mềm & Thư viện Bên thứ ba (`THIRD_PARTY_LICENSES.md`)](THIRD_PARTY_LICENSES.md)
@@ -31,10 +32,10 @@ Trong kiến trúc mô-đun **3 kho lưu trữ tách biệt**:
 
 ### Minh họa 4 Không gian H-P-D-I *(NV-17)*
 Ảnh chụp màn hình giao diện thực tế được lưu tập trung tại [`docs/screenshots/`](docs/screenshots/):
-- `[H]` Cổng Self-service tài sản & đơn xin cấp phát có chặn Poka-yoke (`docs/screenshots/space-h-selfservice.png` — *chờ cập nhật từ NV-17*).
-- `[P]` Trung tâm Phê duyệt, Offboarding Kill-switch & Sổ cái SHA-256 (`docs/screenshots/space-p-process.png` — *chờ cập nhật từ NV-17*).
-- `[D]` Bảng điều khiển Phân tích Chi phí Metabase BI (`docs/screenshots/space-d-analytics.png` — *chờ cập nhật từ NV-17*).
-- `[I]` Trợ lý FinOps AI cắm nóng & Thu hồi 1 chạm (`docs/screenshots/space-i-finops-ai.png` — *chờ cập nhật từ NV-17*).
+- `[H]` Cổng Self-service tài sản & đơn xin cấp phát có chặn Poka-yoke ([`space-h-selfservice.png`](docs/screenshots/space-h-selfservice.png)).
+- `[P]` Trung tâm Phê duyệt, Offboarding Kill-switch & Sổ cái SHA-256 ([`space-p-process.png`](docs/screenshots/space-p-process.png)).
+- `[D]` Bảng điều khiển Phân tích Chi phí & Analytics ([`space-d-analytics.png`](docs/screenshots/space-d-analytics.png)).
+- `[I]` Trợ lý FinOps AI cắm nóng & Thu hồi 1 chạm ([`space-i-finops-ai.png`](docs/screenshots/space-i-finops-ai.png)).
 
 ### Mục lục nhanh
 - [1. Kiến trúc Tổng thể Lớp 1 (H-P-D-I)](#1-kiến-trúc-tổng-thể-lớp-1-h-p-d-i)
