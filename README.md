@@ -128,8 +128,8 @@ Tất cả container dùng chung bridge network `dxos-net` và **Docker Named Vo
 | **`postgres`** | `itasset-postgres` | `postgres:16-alpine` | `5432` | `512M` | `pg_data` (`itasset_dxos_pg_data`) + `postgres/*.sql` (`:ro`) | DB: `itasset_dxos`<br>Admin: `itasset_admin` / `changeme_postgres_admin_password`<br>App (RLS): `app_user` / `changeme_postgres_app_password`<br>BI Read-only: `readonly_user` / `changeme_postgres_readonly_password` |
 | **`keycloak`** | `itasset-keycloak` | `quay.io/keycloak/keycloak:25.0` | `8080` | `768M` | `./keycloak/realm-export.json` (`:ro`), lưu DB ở schema `keycloak` | Console: `admin` / `changeme_keycloak_admin_password` |
 | **`apisix`** | `itasset-apisix` | `apache/apisix:3.9.1-debian` | `9080` | `256M` | `./apisix/config.yaml`, `./apisix/apisix.yaml` (`:ro`) | Gateway proxy cổng `9080` (chế độ standalone `enable_admin: false` trong `apisix/config.yaml`, không mở cổng Admin `9180` ra host) |
-| **`minio`** | `itasset-minio` | `minio/minio:RELEASE.2024-08-03T04-33-23Z` | `9000` (API)<br>`9001` (UI) | `256M` | `minio_data` (`itasset_dxos_minio_data`) | `minioadmin` / `changeme_minio_root_password` |
-| **`minio-init`** | `itasset-minio-init` | `minio/mc:RELEASE.2024-08-03T07-42-49Z` | — | `128M` | Khởi tạo 2 bucket `policies` & `finops-reports` rồi thoát (`Exit 0`) | Dùng `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` |
+| **`minio`** | `itasset-minio` | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` | `9000` (API)<br>`9001` (UI) | `256M` | `minio_data` (`itasset_dxos_minio_data`) | `minioadmin` / `changeme_minio_root_password` |
+| **`minio-init`** | `itasset-minio-init` | `pgsty/mc:RELEASE.2026-11-12T00-00-00Z` | — | `128M` | Khởi tạo 2 bucket `policies` & `finops-reports` rồi thoát (`Exit 0`) | Dùng `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` |
 | **`n8n`** | `itasset-n8n` | `n8nio/n8n:2.49.7` | `5678` | `512M` | `n8n_data` (`itasset_dxos_n8n_data`) + `n8n/workflows` (`:ro`) | Basic Auth: `n8n_admin` / `changeme_n8n_password`<br>`N8N_ENCRYPTION_KEY=changeme_n8n_encryption_key` |
 
 > **Lưu ý biến cấu hình trong `.env.example`:** Các biến `KEYCLOAK_DB_SCHEMA`, `TELEGRAM_BOT_TOKEN` và `TELEGRAM_CHAT_ID` đã được khai báo sẵn trong `.env.example` (để trống `TELEGRAM_BOT_TOKEN=` và `TELEGRAM_CHAT_ID=` khi chạy demo offline).
@@ -264,10 +264,10 @@ Toàn bộ mã nguồn, kịch bản SQL, cấu hình API Gateway/IAM, workflow 
 | PostgreSQL 16 (+ `pgcrypto`) | `postgres:16-alpine` | PostgreSQL License | Chạy container chuẩn, không chỉnh sửa mã nguồn PostgreSQL |
 | Keycloak 25 | `quay.io/keycloak/keycloak:25.0` | Apache License 2.0 | Chạy container chuẩn, cấu hình realm qua JSON |
 | Apache APISIX 3.9 | `apache/apisix:3.9.1-debian` | Apache License 2.0 | Chạy container chuẩn, cấu hình route declarative |
-| MinIO & MinIO Client (`mc`) | `minio/minio:RELEASE.2024-08-03T04-33-23Z`<br>`minio/mc:RELEASE.2024-08-03T07-42-49Z` | GNU AGPLv3 | Official Docker Images nguyên bản, tương tác qua S3 API / CLI |
+| MinIO & MinIO Client (`mc`) | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z`<br>`pgsty/mc:RELEASE.2026-11-12T00-00-00Z` | GNU AGPLv3 | Image build cộng đồng từ mã nguồn MinIO (do kho `minio/minio` & `minio/mc` trên Docker Hub đã ngừng phân phối công khai), tương tác qua S3 API / CLI |
 | n8n Workflow Engine | `n8nio/n8n:2.49.7` | Sustainable Use License | Công cụ điều phối workflow bên ngoài qua HTTP webhook |
 
-**Ranh giới pháp lý:** Các thành phần hạ tầng ở bảng trên được vận hành hoàn toàn bằng **Official / Upstream Docker Images nguyên bản**, không sửa đổi mã nguồn lõi bên thứ ba. Riêng `n8n` chỉ đóng vai trò công cụ điều phối workflow bên ngoài giao tiếp qua HTTP webhook — không nhúng, liên kết tĩnh hay đóng gói mã nguồn `n8n` vào sản phẩm cấp phép Apache-2.0 của đội thi.
+**Ranh giới pháp lý:** Các thành phần PostgreSQL, Keycloak, Apache APISIX dùng **Official / Upstream Docker Images nguyên bản**, riêng MinIO dùng image cộng đồng (`pgsty/minio` & `pgsty/mc`) thay thế sau khi kho Docker Hub chính thức của MinIO ngừng cung cấp public pull — không sửa đổi mã nguồn lõi bên thứ ba trong repo đội thi. Riêng `n8n` chỉ đóng vai trò công cụ điều phối workflow bên ngoài giao tiếp qua HTTP webhook — không nhúng, liên kết tĩnh hay đóng gói mã nguồn `n8n` vào sản phẩm cấp phép Apache-2.0 của đội thi.
 
 ---
 
