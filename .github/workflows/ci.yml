@@ -14,10 +14,31 @@ on:
       - dev
       - main
 
-jobs:
-  validate-core:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:latest \
+            detect --source="/repo" --verbose --redact
+
+  validate-core:
+    name: Validate Core Infrastructure
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -43,11 +64,13 @@ jobs:
       - name: Validate JSON and YAML syntax
         run: |
           python - <<'EOF'
+          import glob
           import json
           import pathlib
           import yaml
 
-          for path_str in ["keycloak/realm-export.json"]:
+          json_files = ["keycloak/realm-export.json"] + sorted(glob.glob("n8n/workflows/*.json"))
+          for path_str in json_files:
               p = pathlib.Path(path_str)
               if p.is_file():
                   json.loads(p.read_text(encoding="utf-8"))
@@ -60,14 +83,15 @@ jobs:
                   print(f"Valid YAML: {path_str}")
           EOF
 
-      - name: Verify required SQL and orchestration scripts exist
+      - name: Verify required SQL and orchestration scripts
         run: |
           for f in \
             postgres/01_schema.sql \
             postgres/02_audit_trail.sql \
             postgres/03_rls_and_roles.sql \
             scripts/start-all.sh \
-            scripts/start-all.ps1; do
+            scripts/start-all.ps1 \
+            scripts/check_spdx.sh; do
             if [ ! -f "$f" ]; then
               echo "Missing required file: $f" >&2
               exit 1
@@ -75,3 +99,4 @@ jobs:
             echo "Verified: $f"
           done
           bash -n scripts/start-all.sh
+          bash -n scripts/check_spdx.sh
