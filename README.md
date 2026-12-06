@@ -44,26 +44,25 @@ Cả 4 thành phần dùng chung mạng Docker bridge `dxos-net`; các kho Lớp
 
 ```mermaid
 flowchart TB
-    CLIENT["Client: Web UI / API caller"]
+    CLIENT["Client (Web UI / API)"]
 
     subgraph NET["Mạng Docker dxos-net"]
-        APISIX["APISIX Gateway :9080\n/health | /api/v1/internal/* -> 403 | /api/v1/* -> JWT + rate limit"]
-        KC["Keycloak :8080\nrealm itasset-core"]
-        PG[("PostgreSQL 16 :5432\n8 bảng nghiệp vụ + schema keycloak")]
-        MINIO["MinIO :9000 / :9001\nbucket policies, finops-reports"]
-        N8N["n8n :5678\n01_dxos_event_router\n02_dxos_alert_dispatcher"]
-        L3["Lớp 3: itasset-backend :8000\nvà plugin :8001 :8002 :8003"]
+        APISIX["APISIX Gateway (:9080)"]
+        KC["Keycloak 25 (:8080)"]
+        L3["Lớp 3: itasset-backend (:8000) & Plugins"]
+        PG[("PostgreSQL 16 (:5432)")]
+        MINIO[("MinIO S3 (:9000/:9001)")]
+        N8N["n8n (:5678)"]
     end
 
-    CLIENT -->|"HTTP + Bearer JWT"| APISIX
-    APISIX -->|"OIDC discovery + JWKS"| KC
+    CLIENT -->|"Bearer JWT"| APISIX
+    APISIX -->|"JWKS"| KC
     APISIX -->|"/api/v1/*"| L3
-    KC -->|"schema keycloak"| PG
-    L3 -->|"app_user + RLS"| PG
+    KC -->|"keycloak schema"| PG
+    L3 -->|"app_user (RLS)"| PG
     L3 -->|"S3 API"| MINIO
-    L3 -->|"Webhook sự kiện"| N8N
-    N8N -->|"hr.employee.offboarded"| L3
-    N8N -->|"asset.provision.approved"| L3
+    L3 -->|"Webhook"| N8N
+    N8N -->|"Events"| L3
 ```
 
 ### 2.2. Danh mục dịch vụ (`docker-compose.yml`)
