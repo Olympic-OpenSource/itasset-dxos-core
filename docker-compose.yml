@@ -1,0 +1,196 @@
+# SPDX-License-Identifier: Apache-2.0
+
+networks:
+  dxos-net:
+    name: dxos-net
+    driver: bridge
+
+volumes:
+  pg_data:
+    name: itasset_dxos_pg_data
+  minio_data:
+    name: itasset_dxos_minio_data
+  n8n_data:
+    name: itasset_dxos_n8n_data
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: itasset-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-itasset_dxos}
+      POSTGRES_USER: ${POSTGRES_USER:-itasset_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_postgres_admin_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./postgres/02_audit_trail.sql:/docker-entrypoint-initdb.d/02_audit_trail.sql:ro
+      - ./postgres/03_rls_and_roles.sql:/docker-entrypoint-initdb.d/03_rls_and_roles.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-itasset_admin} -d $${POSTGRES_DB:-itasset_dxos}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - dxos-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: itasset-keycloak
+    restart: unless-stopped
+    command: [ "start-dev", "--import-realm" ]
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-changeme_keycloak_admin_password}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-itasset_dxos}
+      KC_DB_USERNAME: ${POSTGRES_USER:-itasset_admin}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-changeme_postgres_admin_password}
+      KC_DB_SCHEMA: ${KEYCLOAK_DB_SCHEMA:-keycloak}
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      JAVA_OPTS_APPEND: -Xmx512m
+    ports:
+      - "${KEYCLOAK_PORT:-8080}:8080"
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3" ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    networks:
+      - dxos-net
+
+  apisix:
+    image: apache/apisix:3.9.1-debian
+    container_name: itasset-apisix
+    restart: unless-stopped
+    ports:
+      - "${APISIX_PORT:-9080}:9080"
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9080 && printf \"GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && grep -q \"200 OK\" <&3'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - dxos-net
+
+  minio:
+    # image: image: minio/minio:RELEASE.2024-08-03T04-33-23
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: itasset-minio
+    restart: unless-stopped
+    command: [ "server", "/data", "--console-address", ":9001" ]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-changeme_minio_root_password}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: [ "CMD", "mc", "ready", "local" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - dxos-net
+
+  minio-init:
+    # image: minio/mc:RELEASE.2024-08-03T07-42-49Z
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
+    container_name: itasset-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-changeme_minio_root_password}
+    entrypoint: [ "/bin/sh", "-c" ]
+    command:
+      - |
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          echo "Waiting for MinIO..."
+          sleep 2
+        done
+        mc mb --ignore-existing local/policies
+        mc mb --ignore-existing local/finops-reports
+        echo "MinIO buckets (policies, finops-reports) initialized."
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - dxos-net
+
+  n8n:
+    image: n8nio/n8n:2.49.7
+    container_name: itasset-n8n
+    restart: unless-stopped
+    entrypoint: [ "/sbin/tini", "--", "/bin/sh", "/home/node/import-workflows.sh" ]
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      N8N_BASIC_AUTH_ACTIVE: ${N8N_BASIC_AUTH_ACTIVE:-true}
+      N8N_BASIC_AUTH_USER: ${N8N_BASIC_AUTH_USER:-n8n_admin}
+      N8N_BASIC_AUTH_PASSWORD: ${N8N_BASIC_AUTH_PASSWORD:-changeme_n8n_password}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-changeme_n8n_encryption_key}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      NODE_OPTIONS: "--max-old-space-size=384"
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/.n8n/workflows:ro
+      - ./n8n/import-workflows.sh:/home/node/import-workflows.sh:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - dxos-net

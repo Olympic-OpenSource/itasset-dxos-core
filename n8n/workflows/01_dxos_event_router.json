@@ -1,0 +1,252 @@
+{
+  "id": "dxosEventRouter01",
+  "name": "DX-OS Event Router",
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "wh-itasset-events",
+      "name": "Webhook ITAsset Events",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "dxos-itasset-events",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "itasset-events",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "if-provision-approved",
+      "name": "If asset.provision.approved",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 200],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.event_type }}",
+              "operation": "equal",
+              "value2": "asset.provision.approved"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-infra-provisioner",
+      "name": "Call Infra Provisioner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 100],
+      "parameters": {
+        "method": "POST",
+        "url": "http://plugin-infra-provisioner:8002/webhooks/provision-approved",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "if-hr-offboarded",
+      "name": "If hr.employee.offboarded",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [740, 320],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.event_type }}",
+              "operation": "equal",
+              "value2": "hr.employee.offboarded"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-iam-lifecycle",
+      "name": "Call IAM Lifecycle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 240],
+      "parameters": {
+        "method": "POST",
+        "url": "http://plugin-iam-lifecycle:8001/webhooks/hr-offboard",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "if-request-created",
+      "name": "If asset.request.created",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1020, 440],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.event_type }}",
+              "operation": "equal",
+              "value2": "asset.request.created"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "if-telegram-configured-router",
+      "name": "If Telegram Configured",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1280, 380],
+      "parameters": {
+        "combineOperation": "all",
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.TELEGRAM_BOT_TOKEN || '' }}",
+              "operation": "isNotEmpty"
+            },
+            {
+              "value1": "={{ $env.TELEGRAM_CHAT_ID || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "http-telegram-request",
+      "name": "Send Telegram Request Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: 'ITAsset DX-OS: New request ' + ($json.body.payload?.request_id || '') + ' from ' + ($json.body.payload?.requester || 'user') + ' (' + ($json.body.payload?.asset_name || '') + ')' }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      }
+    },
+    {
+      "id": "noop-telegram-skipped",
+      "name": "NoOp Telegram Not Configured",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1540, 460],
+      "parameters": {}
+    },
+    {
+      "id": "noop-unhandled-event",
+      "name": "NoOp Unhandled Event",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1280, 560],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Webhook ITAsset Events": {
+      "main": [
+        [
+          {
+            "node": "If asset.provision.approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If asset.provision.approved": {
+      "main": [
+        [
+          {
+            "node": "Call Infra Provisioner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If hr.employee.offboarded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If hr.employee.offboarded": {
+      "main": [
+        [
+          {
+            "node": "Call IAM Lifecycle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If asset.request.created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If asset.request.created": {
+      "main": [
+        [
+          {
+            "node": "If Telegram Configured",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp Unhandled Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Telegram Configured": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Request Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp Telegram Not Configured",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
