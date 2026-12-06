@@ -17,15 +17,15 @@ Tài liệu này liệt kê đầy đủ các phần mềm hạ tầng, containe
 | **PostgreSQL** | `postgres:16-alpine` | `itasset-dxos-core` | Docker image độc lập (CSDL, RLS, trigger SHA-256) | **PostgreSQL License** (OSI-approved) |
 | **Keycloak** | `quay.io/keycloak/keycloak:25.0` | `itasset-dxos-core` | Docker image độc lập (IAM / SSO OIDC, nạp cấu hình qua `realm-export.json`) | **Apache-2.0** |
 | **Apache APISIX** | `apache/apisix:3.9.1-debian` | `itasset-dxos-core` | Docker image độc lập (Zero-Trust API Gateway Standalone) | **Apache-2.0** |
-| **MinIO Server** | `minio/minio:RELEASE.2024-08-03T04-33-23Z` | `itasset-dxos-core` | Docker image độc lập (Object Storage S3 API, không chỉnh sửa mã nguồn gốc) | **AGPL-3.0** |
-| **MinIO Client (`mc`)** | `minio/mc:RELEASE.2024-08-03T07-42-49Z` | `itasset-dxos-core` | Docker image độc lập (Khởi tạo bucket `policies` & `finops-reports`) | **AGPL-3.0** |
+| **MinIO Server** *(bản fork cộng đồng `pgsty/minio`)* | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` | `itasset-dxos-core` | Docker image độc lập (Object Storage S3 API, đội thi không chỉnh sửa mã nguồn) | **AGPL-3.0** *(đã đối chiếu tệp LICENSE của kho `pgsty/minio`)* |
+| **MinIO Client (`mc`)** *(bản fork `pgsty/mc`)* | `pgsty/mc:RELEASE.2026-11-12T00-00-00Z` | `itasset-dxos-core` | Docker image độc lập (Khởi tạo bucket `policies` & `finops-reports`) | **AGPL-3.0** *(đã đối chiếu tệp LICENSE của kho `pgsty/mc`)* |
 | **n8n** | `n8nio/n8n:2.49.7` | `itasset-dxos-core` | Docker image độc lập (Event Backbone điều phối webhook nội bộ) | **Sustainable Use License (SUL)** *(Fair-code)* |
 | **Python Runtime** | `python:3.12-slim` | `itasset-dxos-backend` | Base image độc lập chạy FastAPI Backend & các Plugin | **PSF-2.0** |
 | **Node.js Runtime** | `node:22-alpine` | `itasset-dxos-frontend` | Base image giai đoạn build giao diện React/Vite | **MIT** |
 | **Nginx** | `nginx:1.27-alpine` | `itasset-dxos-frontend` | Base image phục vụ tệp tĩnh SPA và sandbox demo (`nginx:alpine`) | **BSD-2-Clause** |
-| **Metabase** *(OSS)* | `metabase/metabase` *(Tầng BI `[D]`)* | `itasset-dxos-frontend` (`/bi/metabase/`) | Docker image độc lập kết nối read-only PostgreSQL (`readonly_user`) | **AGPL-3.0** *(Open Source Edition)* |
-| **Qdrant** | `qdrant/qdrant` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập (Vector DB lưu trữ quy chế RAG) | **Apache-2.0** |
-| **Ollama** | `ollama/ollama` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập chạy suy luận LLM cục bộ (`qwen2.5:1.5b`) | **MIT** *(Model `qwen2.5:1.5b`: Apache-2.0)* |
+| **Metabase** *(OSS)* | `metabase/metabase:v0.50.33` *(Tầng BI `[D]`)* | `itasset-dxos-frontend` (`/bi/metabase/`) | Docker image độc lập kết nối read-only PostgreSQL (`readonly_user`) | **AGPL-3.0** *(Open Source Edition)* |
+| **Qdrant** | `qdrant/qdrant:v1.13.4` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập (Vector DB lưu trữ quy chế RAG) | **Apache-2.0** |
+| **Ollama** | `ollama/ollama:0.5.13` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập chạy suy luận LLM cục bộ (`qwen2.5:1.5b`) | **MIT** *(Model `qwen2.5:1.5b`: Apache-2.0)* |
 
 > **Lưu ý ranh giới giấy phép đối với `AGPL-3.0` và `SUL`:** MinIO, Metabase OSS và n8n được triển khai nguyên bản dưới dạng container độc lập phục vụ vận hành nội bộ hệ thống qua giao diện mạng tiêu chuẩn (S3, SQL read-only, HTTP Webhook), không liên kết tĩnh hay sửa đổi mã nguồn gốc, và không phân phối lại dưới dạng dịch vụ thương mại đóng gói n8n.
 
@@ -42,6 +42,12 @@ Tất cả được cài đặt qua `pip` từ `requirements.txt` và `plugins/*
 | `psycopg[binary]` | `3.2.3` | Driver kết nối PostgreSQL 16 (liên kết động qua pip) | **LGPL-3.0-or-later** |
 | `httpx` | `0.28.1` | HTTP client gọi Keycloak Admin API & nội bộ giữa các service | **BSD-3-Clause** |
 | `docker` *(Docker SDK for Python)* | `7.1.0` | `plugin-infra-provisioner` quản lý vòng đời container sandbox | **Apache-2.0** |
+| `qdrant-client` | `1.13.3` | `plugin-finops-ai`, `scripts/ingest_policies.py` (Vector DB) | **Apache-2.0** |
+| `fastembed` | `0.6.0` | Sinh embedding cục bộ cho RAG quy chế | **Apache-2.0** *(đã đối chiếu LICENSE của kho `qdrant/fastembed`; metadata PyPI của bản này ghi nhầm "Other/Proprietary")* |
+| `minio` *(Python client)* | `7.2.15` | `scripts/ingest_policies.py` nạp quy chế vào bucket `policies` | **Apache-2.0** |
+| `faker` | `33.1.0` | `scripts/seed_data.py` sinh nhân sự giả lập | **MIT** |
+
+> Danh sách đầy đủ gồm cả phụ thuộc gián tiếp (kèm giấy phép theo metadata gói): xem `THIRD_PARTY_LICENSES.md` trong kho `itasset-dxos-backend`.
 
 ---
 
@@ -64,4 +70,16 @@ Tất cả được cài đặt qua `npm ci` từ `frontend/package.json` và `f
 ---
 
 ## 4. Bộ dữ liệu Mở & Tiêu chuẩn Tham chiếu
+Danh sách đầy đủ thư viện npm (gồm phụ thuộc gián tiếp): xem `THIRD_PARTY_LICENSES.md` trong kho `itasset-dxos-frontend`.
+
 Nguồn gốc và giấy phép của các bộ dữ liệu mở (`Azure Public Dataset v1` — CC-BY 4.0, `Vantage Cloud Pricing` — MIT, `Azure Retail Prices API`, bảng giá SaaS công khai) cùng các tài liệu quy chế (`NIST SP 800-53 AC-2` — Public Domain, `FinOps Framework` — CC-BY 4.0) được lập hồ sơ riêng tại `itasset-dxos-backend/data/DATA_LICENSES.md`.
+
+---
+
+## 5. Mô hình AI và dịch vụ bên ngoài (tùy chọn)
+
+| Thành phần | Giấy phép | Ghi chú |
+|---|---|---|
+| Mô hình `qwen2.5:1.5b` (chạy cục bộ qua Ollama) | Apache-2.0 *(đã đối chiếu thẻ mô hình trên Hugging Face)* | Dùng khi bật `CHATBOT_USE_OLLAMA=true` |
+| Mô hình embedding `BAAI/bge-small-en-v1.5` | MIT *(đã đối chiếu thẻ mô hình trên Hugging Face)* | `fastembed` tải về lần chạy đầu tiên — cần Internet hoặc cache sẵn |
+| Groq API (`openai/gpt-oss-120b`) | Trọng số: Apache-2.0. **Điều khoản dịch vụ Groq: chưa xác minh** | **Tùy chọn, mặc định tắt**; chỉ bật khi đặt `GROQ_API_KEY` |
