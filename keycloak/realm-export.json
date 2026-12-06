@@ -2,6 +2,7 @@
   "realm": "itasset-core",
   "enabled": true,
   "displayName": "ITAsset DX-OS Core",
+  "loginTheme": "itasset-dxos",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
