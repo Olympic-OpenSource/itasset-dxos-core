@@ -7,12 +7,35 @@
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-v2-2496ed.svg)](#4-hướng-dẫn-triển-khai--kiểm-chứng-nhanh-15-minute-judge-verification)
 [![Core CI](https://img.shields.io/badge/Core%20CI-Validated-16a34a.svg)](#6-kiểm-định-cicd--vệ-sinh-mã-nguồn-quality-gates)
 
-**`itasset-dxos-core`** là **Lớp 1 (Headless Open-Core)** đóng vai trò hạ tầng lõi độc lập về danh tính, cổng bảo mật API, sổ cái kiểm toán bất biến, lưu trữ đối tượng và điều phối sự kiện cho nền tảng quản trị tài sản CNTT & tối ưu chi phí doanh nghiệp **ITAsset & FinOps DX-OS**.
+**`itasset-dxos-core`** là **Lớp 1 (Headless Open-Core)** đóng vai trò hạ tầng lõi độc lập về danh tính, cổng bảo mật API, sổ cái kiểm toán bất biến, lưu trữ đối tượng và điều phối sự kiện cho nền tảng quản trị tài sản CNTT & tối ưu chi phí doanh nghiệp **ITAsset & FinOps DX-OS** (OLP PMNM 2026).
+
+### Bài toán & Mục tiêu (Shadow IT & Cloud Waste)
+- **Shadow IT & Tài sản Vô chủ:** Nhân sự nghỉ việc hoặc dự án kết thúc để lại tài khoản SSO, máy ảo Cloud và bản quyền SaaS không được thu hồi kịp thời, gây rủi ro an ninh mạng và rò rỉ chi phí.
+- **Cloud & SaaS Waste:** Máy chủ cấu hình dư thừa (`CPU < 5%` kéo dài 14 ngày) và ghế SaaS không sử dụng (`> 30 ngày`) làm đội chi phí vận hành.
+- **Giải pháp DX-OS Open-Core (H-P-D-I):** Kết hợp khóa định danh tức thì (Keycloak Kill-switch), cấp phát theo hạn mức Poka-yoke & TTL, sổ cái SHA-256 bất biến, trực quan hóa BI và trợ lý FinOps AI chạy cục bộ (Ollama + Qdrant), hướng tới mục tiêu **tiết kiệm 25%–30% chi phí Cloud/SaaS** mà không phụ thuộc nhà cung cấp độc quyền.
+
+### Mục đích cấp phép (Apache License 2.0)
+Dự án được công bố công khai dưới giấy phép **Apache License 2.0** (chuẩn OSI) nhằm phục vụ cộng đồng, doanh nghiệp vừa và nhỏ và cơ quan nhà nước tự triển khai, kiểm toán bảo mật minh bạch, mở rộng plugin mà không bị khóa chặt (*vendor lock-in*). Toàn bộ tệp mã nguồn và cấu hình tự viết đều gắn tiêu đề `SPDX-License-Identifier: Apache-2.0`.
 
 Trong kiến trúc mô-đun **3 kho lưu trữ tách biệt**:
 1. **`itasset-dxos-core` (Lớp 1 — Kho này):** Hạ tầng nền headless gồm PostgreSQL 16 (Ledger SHA-256 + RLS), Keycloak 25, Apache APISIX 3.9, MinIO Object Storage và n8n Workflow Engine dùng chung mạng Docker `dxos-net`.
-2. **`itasset-dxos-backend` (Lớp 3 — Domain API & Plugins):** FastAPI (`itasset-backend` cổng `8000`) cùng các plugin cắm/rút nóng (`plugin-iam-lifecycle` `:8001`, `plugin-infra-provisioner` `:8002`, `plugin-finops-ai` `:8003`, `qdrant` `:6333`, `ollama` `:11434`).
-3. **`itasset-dxos-frontend` (Lớp 2 — Giao diện H-P-D-I & BI):** Cổng web React/TypeScript kết nối Keycloak PKCE S256 và gọi API qua APISIX Gateway.
+2. **`itasset-dxos-backend` (Lớp 3 — Domain API & Plugins):** FastAPI (`itasset-backend` cổng `8000`) cùng các plugin cắm/rút nóng (`plugin-iam-lifecycle` `:8001`, `plugin-infra-provisioner` `:8002`, `plugin-finops-ai` `:8003`, `qdrant` `:6333`, `ollama` `:11434`) và bộ dữ liệu mở `/data/`.
+3. **`itasset-dxos-frontend` (Lớp 2 — Giao diện H-P-D-I & BI):** Cổng web React/TypeScript kết nối Keycloak PKCE S256, gọi API qua APISIX Gateway, cùng cấu hình Metabase BI và mẫu Bot phê duyệt Telegram.
+
+### Tài liệu & Hồ sơ Pháp lý Dự án
+- [Trang Tài liệu Dự án (GitHub Pages)](https://olympic-opensource.github.io/itasset-document/)
+- [Kiến trúc Chi tiết & Sơ đồ Luồng Dữ liệu Mermaid (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+- [Lịch sử Thay đổi (`CHANGELOG.md`)](CHANGELOG.md)
+- [Giấy phép Phần mềm & Thư viện Bên thứ ba (`THIRD_PARTY_LICENSES.md`)](THIRD_PARTY_LICENSES.md)
+- [Hướng dẫn Đóng góp (`CONTRIBUTING.md`)](CONTRIBUTING.md)
+- [Báo cáo Kiểm định SPDX Header (`qa/spdx_audit_report.md`)](qa/spdx_audit_report.md)
+
+### Minh họa 4 Không gian H-P-D-I *(NV-17)*
+Ảnh chụp màn hình giao diện thực tế được lưu tập trung tại [`docs/screenshots/`](docs/screenshots/):
+- `[H]` Cổng Self-service tài sản & đơn xin cấp phát có chặn Poka-yoke ([`space-h-selfservice.png`](docs/screenshots/space-h-selfservice.png)).
+- `[P]` Trung tâm Phê duyệt, Offboarding Kill-switch & Sổ cái SHA-256 ([`space-p-process.png`](docs/screenshots/space-p-process.png)).
+- `[D]` Bảng điều khiển Phân tích Chi phí & Analytics ([`space-d-analytics.png`](docs/screenshots/space-d-analytics.png)).
+- `[I]` Trợ lý FinOps AI cắm nóng & Thu hồi 1 chạm ([`space-i-finops-ai.png`](docs/screenshots/space-i-finops-ai.png)).
 
 ### Mục lục nhanh
 - [1. Kiến trúc Tổng thể Lớp 1 (H-P-D-I)](#1-kiến-trúc-tổng-thể-lớp-1-h-p-d-i)
