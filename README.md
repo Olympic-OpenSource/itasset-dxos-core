@@ -109,6 +109,7 @@ Tài khoản mẫu (mật khẩu `123456`). Thông tin phòng ban không lưu tr
 | `health-check` | `/health` | Trả `200 {"status":"ok","service":"itasset-apisix"}` |
 | `block-internal-api` | `/api/v1/internal/*` (`priority: 100`) | Trả `403` ở pha `access`, ngăn gọi trực tiếp endpoint nội bộ của plugin |
 | `backend-api-v1` | `/api/v1/*` | Upstream `itasset-backend:8000`; `cors` (origin `http://localhost:5173`, `http://localhost:3000`); `limit-count` 100 yêu cầu / 60 giây theo `remote_addr` (quá ngưỡng trả `429`); `openid-connect` (`bearer_only`, JWKS) |
+| `metabase-embed` | `/embed/*`, `/app/*`, `/api/embed/*`, `/api/session/properties` (chỉ `GET`, `HEAD`) | Upstream `itasset-metabase:3000` cho dashboard Metabase nhúng; thu hẹp `frame-ancestors *` của Metabase về origin frontend DX-OS; trang quản trị và `/public/*` không được định tuyến. Chi tiết: [`docs/METABASE_EMBED_SECURITY.md`](docs/METABASE_EMBED_SECURITY.md) |
 
 ### 2.5. PostgreSQL: mô hình dữ liệu, kiểm toán và phân quyền
 
