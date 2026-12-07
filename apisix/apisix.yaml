@@ -61,4 +61,49 @@ routes:
         ssl_verify: false
         use_jwks: true
 
+  # Metabase Signed Embedding (static embed) — only the paths an embedded dashboard needs.
+  # Admin UI, /public/* links and the rest of the Metabase API are NOT routed here.
+  # Metabase always answers /embed/* with "frame-ancestors *"; the header_filter below narrows
+  # only that directive to the DX-OS frontend origins (keep in sync with cors.allow_origins of
+  # backend-api-v1) and leaves the rest of Metabase's CSP untouched.
+  - id: metabase-embed
+    uris:
+      - /embed/*
+      - /app/*
+      - /api/embed/*
+      - /api/session/properties
+    methods:
+      - GET
+      - HEAD
+    upstream:
+      type: roundrobin
+      pass_host: pass
+      nodes:
+        "itasset-metabase:3000": 1
+    plugins:
+      limit-count:
+        count: 600
+        time_window: 60
+        rejected_code: 429
+        key_type: "var"
+        key: "remote_addr"
+      serverless-post-function:
+        phase: header_filter
+        functions:
+          - |
+            return function(conf, ctx)
+              -- Only the wildcard that Metabase sends on /embed/* is narrowed; responses that
+              -- already carry a stricter value (e.g. 'none' with X-Frame-Options: DENY) stay as is.
+              -- X-Frame-Options cannot list several origins, so embed pages rely on CSP only.
+              local allowed = "http://localhost:5173 http://localhost:3000"
+              local csp = ngx.header["Content-Security-Policy"]
+              if type(csp) == "table" then
+                csp = table.concat(csp, "; ")
+              end
+              if csp and string.find(csp, "frame%-ancestors%s+%*") then
+                ngx.header["Content-Security-Policy"] =
+                  string.gsub(csp, "frame%-ancestors%s+%*", "frame-ancestors " .. allowed)
+              end
+            end
+
 #END
