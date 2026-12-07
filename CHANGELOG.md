@@ -3,6 +3,14 @@
 
 Tất cả các thay đổi đáng chú ý của hệ thống **ITAsset & FinOps DX-OS (OLP PMNM 2026)** qua 3 kho lưu trữ (`itasset-dxos-core`, `itasset-dxos-backend`, `itasset-dxos-frontend`) được ghi nhận theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-06
+
+### Added & Changed
+- **Hạ tầng Lớp 1 hoàn chỉnh trên mạng `dxos-net`:** PostgreSQL 16 (`postgres:16-alpine`), Keycloak 25 (`quay.io/keycloak/keycloak:25.0`), Apache APISIX 3.9 (`apache/apisix:3.9.1-debian` chế độ standalone), MinIO (`pgsty/minio` & `pgsty/mc`) và n8n 2.49.7 (`01_dxos_event_router`, `02_dxos_alert_dispatcher`) dùng Docker Named Volumes.
+- **Bảo mật dữ liệu & kiểm toán bất biến:** PostgreSQL Row-Level Security fail-closed (`FORCE ROW LEVEL SECURITY` trên `assets`, `asset_requests`), phân tách role `itasset_admin`, `app_user` và `readonly_user` (cho Metabase BI); sổ cái kiểm toán chuỗi băm SHA-256 chống sửa/xóa (`02_audit_trail.sql`).
+- **Tự động hóa & Giao diện SSO:** Kịch bản điều phối đa nền tảng `scripts/start-all.sh` / `scripts/start-all.ps1`, kiểm chứng `scripts/verify_core.ps1`, và theme đăng nhập Keycloak `itasset-dxos`.
+- **CI/CD & Tuân thủ Apache-2.0:** Workflow GitHub Actions kiểm tra Gitleaks, `scripts/check_spdx.sh` (`SPDX-License-Identifier: Apache-2.0`), `docker compose config -q`, cú pháp JSON/YAML/Shell và chuẩn hóa `README.md`.
+
 ## [Unreleased] — Tài liệu PoF & Tổng hợp Kiểm định (Ngày 3–4)
 
 ### Added (`itasset-dxos-core` — Nhánh `docs/trung-pof-licenses` & `docs/trung-readme-arch`)
