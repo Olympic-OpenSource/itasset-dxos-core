@@ -17,8 +17,8 @@ Tài liệu này liệt kê đầy đủ các phần mềm hạ tầng, containe
 | **PostgreSQL** | `postgres:16-alpine` | `itasset-dxos-core` | Docker image độc lập (CSDL, RLS, trigger SHA-256) | **PostgreSQL License** (OSI-approved) |
 | **Keycloak** | `quay.io/keycloak/keycloak:25.0` | `itasset-dxos-core` | Docker image độc lập (IAM / SSO OIDC, nạp cấu hình qua `realm-export.json`) | **Apache-2.0** |
 | **Apache APISIX** | `apache/apisix:3.9.1-debian` | `itasset-dxos-core` | Docker image độc lập (Zero-Trust API Gateway Standalone) | **Apache-2.0** |
-| **MinIO Server** | `minio/minio:RELEASE.2024-08-03T04-33-23Z` | `itasset-dxos-core` | Docker image độc lập (Object Storage S3 API, không chỉnh sửa mã nguồn gốc) | **AGPL-3.0** |
-| **MinIO Client (`mc`)** | `minio/mc:RELEASE.2024-08-03T07-42-49Z` | `itasset-dxos-core` | Docker image độc lập (Khởi tạo bucket `policies` & `finops-reports`) | **AGPL-3.0** |
+| **MinIO Server** | `pgsty/minio:RELEASE.2026-08-04T00-00-00Z` | `itasset-dxos-core` | Docker image độc lập (Object Storage S3 API, không chỉnh sửa mã nguồn gốc) | **AGPL-3.0** |
+| **MinIO Client (`mc`)** | `pgsty/mc:RELEASE.2026-11-12T00-00-00Z` | `itasset-dxos-core` | Docker image độc lập (Khởi tạo bucket `policies`, `finops-reports` & `invoices`) | **AGPL-3.0** |
 | **n8n** | `n8nio/n8n:2.49.7` | `itasset-dxos-core` | Docker image độc lập (Event Backbone điều phối webhook nội bộ) | **Sustainable Use License (SUL)** *(Fair-code)* |
 | **Python Runtime** | `python:3.12-slim` | `itasset-dxos-backend` | Base image độc lập chạy FastAPI Backend & các Plugin | **PSF-2.0** |
 | **Node.js Runtime** | `node:22-alpine` | `itasset-dxos-frontend` | Base image giai đoạn build giao diện React/Vite | **MIT** |
@@ -42,6 +42,11 @@ Tất cả được cài đặt qua `pip` từ `requirements.txt` và `plugins/*
 | `psycopg[binary]` | `3.2.3` | Driver kết nối PostgreSQL 16 (liên kết động qua pip) | **LGPL-3.0-or-later** |
 | `httpx` | `0.28.1` | HTTP client gọi Keycloak Admin API & nội bộ giữa các service | **BSD-3-Clause** |
 | `docker` *(Docker SDK for Python)* | `7.1.0` | `plugin-infra-provisioner` quản lý vòng đời container sandbox | **Apache-2.0** |
+| `reportlab` | `4.5.1` | `plugins/invoice_compliance` kết xuất hóa đơn PDF Unicode tiếng Việt | **BSD-3-Clause** |
+| `minio` *(MinIO Python SDK)* | `7.2.15` | Lưu trữ PDF hóa đơn vào bucket `invoices` và ký Presigned URL | **Apache-2.0** |
+| `qdrant-client` / `fastembed` | `1.13.3` / `0.6.0` | `plugin-finops-ai` & nạp vector quy chế RAG vào Qdrant | **Apache-2.0** |
+| `faker` | `33.1.0` | `scripts/seed_data.py` sinh danh mục nhân sự mẫu phi PII | **MIT** |
+| `fonts-dejavu-core` *(Debian pkg)* | `2.37` | Font Unicode trong container `itasset-backend` phục vụ kết xuất PDF tiếng Việt | **Bitstream Vera / DejaVu License** |
 
 ---
 
