@@ -38,7 +38,7 @@ routes:
         "itasset-backend:8000": 1
     plugins:
       cors:
-        allow_origins: "http://localhost:5173,http://localhost:3000"
+        allow_origins: "http://localhost:5173,http://localhost:3000,https://103.82.27.179.nip.io"
         allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
         allow_headers: "Authorization,Content-Type,X-Requested-With"
         expose_headers: "Content-Length,Content-Range,X-Request-Id,Content-Disposition,X-Invoice-Content-Hash,X-Audit-Trail-Hash"
@@ -95,7 +95,7 @@ routes:
               -- Only the wildcard that Metabase sends on /embed/* is narrowed; responses that
               -- already carry a stricter value (e.g. 'none' with X-Frame-Options: DENY) stay as is.
               -- X-Frame-Options cannot list several origins, so embed pages rely on CSP only.
-              local allowed = "http://localhost:5173 http://localhost:3000"
+              local allowed = "http://localhost:5173 http://localhost:3000 https://103.82.27.179.nip.io"
               local csp = ngx.header["Content-Security-Policy"]
               if type(csp) == "table" then
                 csp = table.concat(csp, "; ")
