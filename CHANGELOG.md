@@ -3,6 +3,14 @@
 
 Tất cả các thay đổi đáng chú ý của hệ thống **ITAsset & FinOps DX-OS (OLP PMNM 2026)** qua 3 kho lưu trữ (`itasset-dxos-core`, `itasset-dxos-backend`, `itasset-dxos-frontend`) được ghi nhận theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-08
+
+### Added & Changed
+- **Bảo mật nhúng Metabase BI trên Apache APISIX (`apisix/apisix.yaml`):** Bổ sung route `metabase-embed` chỉ mở 4 đường dẫn đọc cần thiết (`/embed/*`, `/app/*`, `/api/embed/*`, `/api/session/properties`, phương thức `GET`/`HEAD`) và bộ lọc `serverless-post-function` (`header_filter`) thu hẹp `Content-Security-Policy: frame-ancestors *` của Metabase về đúng danh sách origin Frontend hợp lệ (`http://localhost:5173`, `http://localhost:3000`, `https://103.82.27.179.nip.io`).
+- **Mở rộng CORS Production (`apisix/apisix.yaml`):** Bổ sung origin `https://103.82.27.179.nip.io` vào `allow_origins` của tuyến `backend-api-v1`.
+- **Tài liệu & Tuân thủ Mã nguồn mở:** Bổ sung [`docs/METABASE_EMBED_SECURITY.md`](docs/METABASE_EMBED_SECURITY.md), đồng bộ `PyJWT 2.10.1` vào [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) và cập nhật báo cáo kiểm tra SPDX toàn hệ thống (**140/140** tệp đạt chuẩn `Apache-2.0`).
+- **Bảo toàn Core `v1.0.0`:** Toàn bộ tệp `postgres/` (`01_schema.sql`, `02_audit_trail.sql`, `03_rls_and_roles.sql`), chính sách `FORCE RLS`, sổ cái SHA-256 và tag `v1.0.0` được giữ nguyên vẹn 100%.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added & Changed

@@ -15,7 +15,7 @@
 | Định danh tập trung (IAM) | Keycloak 25 (realm `itasset-core`) | Cấp phát và thu hồi định danh theo vòng đời nhân sự; xác thực OIDC Authorization Code + PKCE S256 |
 | Cổng API | Apache APISIX 3.9 (standalone) | Xác thực JWT (JWKS), giới hạn tốc độ, chặn truy cập công khai vào API nội bộ |
 | Lưu trữ quan hệ & kiểm toán | PostgreSQL 16 + `pgcrypto` | Dữ liệu ITAM (tài sản, yêu cầu, telemetry, giá cloud), phân quyền dữ liệu theo đơn vị (RLS), sổ cái kiểm toán SHA-256 bất biến |
-| Lưu trữ đối tượng | MinIO (S3 API) | Kho tài liệu quy chế (`policies`) và báo cáo FinOps (`finops-reports`) |
+| Lưu trữ đối tượng | MinIO (S3 API) | Kho tài liệu quy chế (`policies`), báo cáo FinOps (`finops-reports`) và hóa đơn PDF QĐ 1450 (`invoices` do Backend tự khởi tạo) |
 | Điều phối sự kiện | n8n 2.49.7 | Chuyển sự kiện nghiệp vụ tới plugin (cấp phát sandbox, khóa định danh) và cảnh báo Telegram (tùy chọn) |
 
 ### Vị trí trong hệ sinh thái
@@ -107,7 +107,7 @@ Tài khoản mẫu (mật khẩu `123456`). Thông tin phòng ban không lưu tr
 | :--- | :--- | :--- |
 | `health-check` | `/health` | Trả `200 {"status":"ok","service":"itasset-apisix"}` |
 | `block-internal-api` | `/api/v1/internal/*` (`priority: 100`) | Trả `403` ở pha `access`, ngăn gọi trực tiếp endpoint nội bộ của plugin |
-| `backend-api-v1` | `/api/v1/*` | Upstream `itasset-backend:8000`; `cors` (origin `http://localhost:5173`, `http://localhost:3000`); `limit-count` 100 yêu cầu / 60 giây theo `remote_addr` (quá ngưỡng trả `429`); `openid-connect` (`bearer_only`, JWKS) |
+| `backend-api-v1` | `/api/v1/*` | Upstream `itasset-backend:8000`; `cors` (origin `http://localhost:5173`, `http://localhost:3000`, `https://103.82.27.179.nip.io`); `limit-count` 100 yêu cầu / 60 giây theo `remote_addr` (quá ngưỡng trả `429`); `openid-connect` (`bearer_only`, JWKS) |
 | `metabase-embed` | `/embed/*`, `/app/*`, `/api/embed/*`, `/api/session/properties` (chỉ `GET`, `HEAD`) | Upstream `itasset-metabase:3000` cho dashboard Metabase nhúng; thu hẹp `frame-ancestors *` của Metabase về origin frontend DX-OS; trang quản trị và `/public/*` không được định tuyến. Chi tiết: [`docs/METABASE_EMBED_SECURITY.md`](docs/METABASE_EMBED_SECURITY.md) |
 
 ### 2.5. PostgreSQL: mô hình dữ liệu, kiểm toán và phân quyền
@@ -142,6 +142,7 @@ itasset-dxos-core/
 │   └── config.yaml                # APISIX standalone (enable_admin: false)
 ├── docs/
 │   ├── ARCHITECTURE.md            # Kiến trúc & sơ đồ luồng
+│   ├── METABASE_EMBED_SECURITY.md # Bảo mật tuyến APISIX metabase-embed & CSP frame-ancestors
 │   └── screenshots/               # Ảnh 4 không gian H-P-D-I
 ├── keycloak/
 │   └── realm-export.json          # Realm itasset-core: 4 role, 2 client, 4 user mẫu

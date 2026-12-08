@@ -41,6 +41,7 @@ Tất cả được cài đặt qua `pip` từ `requirements.txt` và `plugins/*
 | `pydantic` | `2.10.3` | Kiểm định schema Request/Response & Poka-yoke | **MIT** |
 | `psycopg[binary]` | `3.2.3` | Driver kết nối PostgreSQL 16 (liên kết động qua pip) | **LGPL-3.0-or-later** |
 | `httpx` | `0.28.1` | HTTP client gọi Keycloak Admin API & nội bộ giữa các service | **BSD-3-Clause** |
+| `PyJWT` | `2.10.1` | Ký JWT HS256 phía Backend cho Metabase Signed Embedding (`/api/v1/analytics/embedded-url`) | **MIT** |
 | `docker` *(Docker SDK for Python)* | `7.1.0` | `plugin-infra-provisioner` quản lý vòng đời container sandbox | **Apache-2.0** |
 | `reportlab` | `4.5.1` | `plugins/invoice_compliance` kết xuất hóa đơn PDF Unicode tiếng Việt | **BSD-3-Clause** |
 | `minio` *(MinIO Python SDK)* | `7.2.15` | Lưu trữ PDF hóa đơn vào bucket `invoices` và ký Presigned URL | **Apache-2.0** |
