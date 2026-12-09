@@ -26,6 +26,7 @@ Tài liệu này liệt kê đầy đủ các phần mềm hạ tầng, containe
 | **Metabase** *(OSS)* | `metabase/metabase` *(Tầng BI `[D]`)* | `itasset-dxos-frontend` (`/bi/metabase/`) | Docker image độc lập kết nối read-only PostgreSQL (`readonly_user`) | **AGPL-3.0** *(Open Source Edition)* |
 | **Qdrant** | `qdrant/qdrant` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập (Vector DB lưu trữ quy chế RAG) | **Apache-2.0** |
 | **Ollama** | `ollama/ollama` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập chạy suy luận LLM cục bộ (`qwen2.5:1.5b`) | **MIT** *(Model `qwen2.5:1.5b`: Apache-2.0)* |
+| **Docker Socket Proxy** | `tecnativa/docker-socket-proxy:0.3.0` | `itasset-dxos-backend` | Proxy kiểm soát truy cập Docker API mức tối thiểu cho `plugin-infra-provisioner` (`EXEC=0`, `VOLUMES=0`, `SWARM=0`) | **Apache-2.0** |
 
 > **Lưu ý ranh giới giấy phép đối với `AGPL-3.0` và `SUL`:** MinIO, Metabase OSS và n8n được triển khai nguyên bản dưới dạng container độc lập phục vụ vận hành nội bộ hệ thống qua giao diện mạng tiêu chuẩn (S3, SQL read-only, HTTP Webhook), không liên kết tĩnh hay sửa đổi mã nguồn gốc, và không phân phối lại dưới dạng dịch vụ thương mại đóng gói n8n.
 
@@ -41,7 +42,8 @@ Tất cả được cài đặt qua `pip` từ `requirements.txt` và `plugins/*
 | `pydantic` | `2.10.3` | Kiểm định schema Request/Response & Poka-yoke | **MIT** |
 | `psycopg[binary]` | `3.2.3` | Driver kết nối PostgreSQL 16 (liên kết động qua pip) | **LGPL-3.0-or-later** |
 | `httpx` | `0.28.1` | HTTP client gọi Keycloak Admin API & nội bộ giữa các service | **BSD-3-Clause** |
-| `PyJWT` | `2.10.1` | Ký JWT HS256 phía Backend cho Metabase Signed Embedding (`/api/v1/analytics/embedded-url`) | **MIT** |
+| `PyJWT` | `2.10.1` | Xác thực chữ ký JWT RS256 (Keycloak JWKS) & ký JWT HS256 cho Metabase Signed Embedding | **MIT** |
+| `cryptography` | `44.0.1` | Backend mật mã học cho `PyJWT` xác thực chữ ký khóa công khai RS256 độc lập | **Apache-2.0 OR BSD-3-Clause** |
 | `docker` *(Docker SDK for Python)* | `7.1.0` | `plugin-infra-provisioner` quản lý vòng đời container sandbox | **Apache-2.0** |
 | `reportlab` | `4.5.1` | `plugins/invoice_compliance` kết xuất hóa đơn PDF Unicode tiếng Việt | **BSD-3-Clause** |
 | `minio` *(MinIO Python SDK)* | `7.2.15` | Lưu trữ PDF hóa đơn vào bucket `invoices` và ký Presigned URL | **Apache-2.0** |
