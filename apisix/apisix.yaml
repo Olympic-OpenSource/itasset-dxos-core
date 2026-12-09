@@ -91,6 +91,7 @@ routes:
         allow_origins: "http://localhost:5173,http://localhost:3000,https://103.82.27.179.nip.io,https://itasset.hou.edu.vn"
         allow_methods: "GET,POST,OPTIONS"
         allow_headers: "Authorization,Content-Type,Accept"
+        expose_headers: "Content-Length,Content-Type,X-Request-Id"
         max_age: 3600
         allow_credential: true
       response-rewrite:
