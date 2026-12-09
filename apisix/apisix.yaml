@@ -37,13 +37,26 @@ routes:
       nodes:
         "itasset-backend:8000": 1
     plugins:
+      uri-blocker:
+        block_rules:
+          - "(?i)(union\\s+select|select\\s+.*\\s+from|drop\\s+table|insert\\s+into|;--|/\\*)"
+          - "(?i)(<script|javascript:|onerror=|onload=)"
+          - "(\\.\\./|\\.\\.\\\\|%2e%2e%2f|/etc/passwd)"
+        rejected_code: 403
+        rejected_msg: '{"error":"waf_blocked","detail":"Request rejected by APISIX edge WAF (uri-blocker)"}'
       cors:
-        allow_origins: "http://localhost:5173,http://localhost:3000,https://103.82.27.179.nip.io"
+        allow_origins: "http://localhost:5173,http://localhost:3000,https://103.82.27.179.nip.io,https://itasset.hou.edu.vn"
         allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
         allow_headers: "Authorization,Content-Type,X-Requested-With"
         expose_headers: "Content-Length,Content-Range,X-Request-Id,Content-Disposition,X-Invoice-Content-Hash,X-Audit-Trail-Hash"
         max_age: 3600
         allow_credential: true
+      response-rewrite:
+        headers:
+          set:
+            X-Content-Type-Options: "nosniff"
+            Referrer-Policy: "strict-origin-when-cross-origin"
+            X-DXOS-Edge-WAF: "apisix-zero-trust"
       limit-count:
         count: 100
         time_window: 60
@@ -55,6 +68,45 @@ routes:
         client_secret: "changeme_keycloak_client_secret"
         # Keycloak sets KC_HOSTNAME=http://localhost:8080 + KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true,
         # so discovery returns issuer=http://localhost:8080/realms/itasset-core while jwks_uri stays http://keycloak:8080/...
+        discovery: "http://keycloak:8080/realms/itasset-core/.well-known/openid-configuration"
+        bearer_only: true
+        realm: "itasset-core"
+        ssl_verify: false
+        use_jwks: true
+
+  # ETSI NGSI-LD Digital Twin & IT/OT Telemetry Convergence API (DX-OS Principle ii)
+  - id: ngsi-ld-v1
+    uri: /ngsi-ld/v1/*
+    upstream:
+      type: roundrobin
+      nodes:
+        "itasset-backend:8000": 1
+    plugins:
+      uri-blocker:
+        block_rules:
+          - "(?i)(union\\s+select|drop\\s+table|<script|\\.\\./)"
+        rejected_code: 403
+        rejected_msg: '{"error":"waf_blocked","detail":"Request rejected by APISIX edge WAF"}'
+      cors:
+        allow_origins: "http://localhost:5173,http://localhost:3000,https://103.82.27.179.nip.io,https://itasset.hou.edu.vn"
+        allow_methods: "GET,POST,OPTIONS"
+        allow_headers: "Authorization,Content-Type,Accept"
+        max_age: 3600
+        allow_credential: true
+      response-rewrite:
+        headers:
+          set:
+            X-Content-Type-Options: "nosniff"
+            X-DXOS-Standard: "ETSI-NGSI-LD-1.8"
+      limit-count:
+        count: 120
+        time_window: 60
+        rejected_code: 429
+        key_type: "var"
+        key: "remote_addr"
+      openid-connect:
+        client_id: "backend-service"
+        client_secret: "changeme_keycloak_client_secret"
         discovery: "http://keycloak:8080/realms/itasset-core/.well-known/openid-configuration"
         bearer_only: true
         realm: "itasset-core"
@@ -95,7 +147,7 @@ routes:
               -- Only the wildcard that Metabase sends on /embed/* is narrowed; responses that
               -- already carry a stricter value (e.g. 'none' with X-Frame-Options: DENY) stay as is.
               -- X-Frame-Options cannot list several origins, so embed pages rely on CSP only.
-              local allowed = "http://localhost:5173 http://localhost:3000 https://103.82.27.179.nip.io"
+              local allowed = "http://localhost:5173 http://localhost:3000 https://103.82.27.179.nip.io https://itasset.hou.edu.vn"
               local csp = ngx.header["Content-Security-Policy"]
               if type(csp) == "table" then
                 csp = table.concat(csp, "; ")

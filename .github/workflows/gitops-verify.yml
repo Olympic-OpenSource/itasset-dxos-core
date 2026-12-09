@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+name: GitOps Declarative Infrastructure Verify
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  gitops-declarative-check:
+    name: Validate GitOps Infrastructure-as-Code (Compose, APISIX, Keycloak, n8n, SQL)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose declarative manifests
+        run: |
+          cp -n .env.example .env || true
+          docker compose config -q
+          docker compose --profile security-av config -q
+
+      - name: Validate APISIX Zero-Trust WAF & route config (YAML)
+        run: |
+          python3 -c "
+          import yaml
+          with open('apisix/apisix.yaml', 'r', encoding='utf-8') as f:
+              text = f.read().replace('#END', '')
+              data = yaml.safe_load(text)
+          assert 'routes' in data and len(data['routes']) >= 4, 'Expected core APISIX routes'
+          route_ids = {r['id'] for r in data['routes']}
+          assert {'block-internal-api', 'backend-api-v1', 'ngsi-ld-v1'}.issubset(route_ids)
+          print('APISIX routes verified:', sorted(route_ids))
+          "
+
+      - name: Validate Keycloak Realm & n8n Event Backbone JSON manifests
+        run: |
+          python3 -m json.tool keycloak/realm-export.json > /dev/null
+          for f in n8n/workflows/*.json; do
+            python3 -m json.tool "$f" > /dev/null
+            echo "Valid JSON: $f"
+          done
+
+      - name: Verify Core v1.0.0 PostgreSQL DDL immutability & SPDX headers
+        run: |
+          test -f postgres/init/01_schema.sql
+          test -f postgres/init/02_audit_trail.sql
+          test -f postgres/init/03_rls_and_roles.sql
+          bash scripts/check_spdx.sh

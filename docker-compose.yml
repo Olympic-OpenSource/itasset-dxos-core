@@ -152,7 +152,9 @@ services:
         done
         mc mb --ignore-existing local/policies
         mc mb --ignore-existing local/finops-reports
-        echo "MinIO buckets (policies, finops-reports) initialized."
+        mc mb --ignore-existing local/invoices
+        mc mb --ignore-existing local/datalake-cold
+        echo "MinIO buckets (policies, finops-reports, invoices, datalake-cold) initialized."
     deploy:
       resources:
         limits:
@@ -196,5 +198,18 @@ services:
       resources:
         limits:
           memory: 512M
+    networks:
+      - dxos-net
+
+  # Optional Edge Malware Quarantine Engine (ClamAV clamd — enable via `--profile security-av`)
+  clamav:
+    image: clamav/clamav:1.4
+    container_name: itasset-clamav
+    profiles: ["security-av"]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
     networks:
       - dxos-net
