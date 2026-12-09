@@ -3,6 +3,14 @@
 
 Tất cả các thay đổi đáng chú ý của hệ thống **ITAsset & FinOps DX-OS (OLP PMNM 2026)** qua 3 kho lưu trữ (`itasset-dxos-core`, `itasset-dxos-backend`, `itasset-dxos-frontend`) được ghi nhận theo chuẩn [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) và quy tắc [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-09
+
+### Security Hardening & DX-OS 4 Technical Principles
+- **WAF biên mạng & Bảo mật APISIX (`apisix/apisix.yaml`):** Bật plugin `uri-blocker` chặn SQLi/XSS/Path Traversal (`HTTP 403`), `response-rewrite` gắn Security Headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-DXOS-Edge-WAF`), mở tuyến Zero-Trust `/ngsi-ld/v1/*` chuẩn ETSI NGSI-LD 1.8 và bổ sung origin `https://itasset.hou.edu.vn` vào CORS/CSP.
+- **Khóa cổng nội bộ (P0-4) & Xác thực n8n → Plugin:** Ràng buộc các cổng nội bộ (`postgres:5432`, `minio:9000/9001`, `n8n:5678`) về `127.0.0.1` (`CORE_INTERNAL_BIND_HOST`), bổ sung header `X-DXOS-Webhook-Secret` riêng theo từng service (`IAM_WEBHOOK_SECRET`, `PROVISIONER_WEBHOOK_SECRET`) trong `n8n/workflows/01_dxos_event_router.json`.
+- **Hồ dữ liệu lạnh & Kiểm dịch mã độc:** Khởi tạo thêm bucket `invoices` và `datalake-cold` trong `minio-init`; bổ sung dịch vụ tùy chọn `clamav/clamav:1.4` (`profiles: ["security-av"]`, GPL-2.0 độc lập qua TCP 3310) và tài liệu hóa đầy đủ trong `THIRD_PARTY_LICENSES.md`.
+- **GitOps CI (`.github/workflows/gitops-verify.yml`):** Tự động kiểm định cấu hình hạ tầng khai báo (`docker-compose.yml`, `apisix.yaml`, `realm-export.json`, `n8n/workflows/*.json`, DDL Core v1.0.0 và SPDX headers).
+
 ## [1.1.0] - 2026-12-08
 
 ### Added & Changed
