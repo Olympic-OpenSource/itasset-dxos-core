@@ -27,6 +27,7 @@ Tài liệu này liệt kê đầy đủ các phần mềm hạ tầng, containe
 | **Qdrant** | `qdrant/qdrant` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập (Vector DB lưu trữ quy chế RAG) | **Apache-2.0** |
 | **Ollama** | `ollama/ollama` *(Profile `plugin-finops`)* | `itasset-dxos-backend` | Docker image độc lập chạy suy luận LLM cục bộ (`qwen2.5:1.5b`) | **MIT** *(Model `qwen2.5:1.5b`: Apache-2.0)* |
 | **Docker Socket Proxy** | `tecnativa/docker-socket-proxy:0.3.0` | `itasset-dxos-backend` | Proxy kiểm soát truy cập Docker API mức tối thiểu cho `plugin-infra-provisioner` (`EXEC=0`, `VOLUMES=0`, `SWARM=0`) | **Apache-2.0** |
+| **ClamAV** *(Profile `security-av`)* | `clamav/clamav:1.4` | `itasset-dxos-core` | Daemon kiểm dịch mã độc độc lập giao tiếp qua TCP `clamd` (cổng nội bộ 3310, không liên kết/sửa đổi mã nguồn gốc) | **GPL-2.0** *(OSI-approved)* |
 
 > **Lưu ý ranh giới giấy phép đối với `AGPL-3.0` và `SUL`:** MinIO, Metabase OSS và n8n được triển khai nguyên bản dưới dạng container độc lập phục vụ vận hành nội bộ hệ thống qua giao diện mạng tiêu chuẩn (S3, SQL read-only, HTTP Webhook), không liên kết tĩnh hay sửa đổi mã nguồn gốc, và không phân phối lại dưới dạng dịch vụ thương mại đóng gói n8n.
 
