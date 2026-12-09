@@ -47,6 +47,15 @@
       "parameters": {
         "method": "POST",
         "url": "http://plugin-infra-provisioner:8002/webhooks/provision-approved",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-DXOS-Webhook-Secret",
+              "value": "={{ $env.PROVISIONER_WEBHOOK_SECRET || $env.N8N_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
@@ -82,6 +91,15 @@
       "parameters": {
         "method": "POST",
         "url": "http://plugin-iam-lifecycle:8001/webhooks/hr-offboard",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-DXOS-Webhook-Secret",
+              "value": "={{ $env.IAM_WEBHOOK_SECRET || $env.N8N_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
